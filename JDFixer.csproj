@@ -183,6 +183,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="BeatLeaderSpeedModifiers.cs" />
     <Compile Include="BeatmapOffsets.cs" />
     <Compile Include="BeatmapUtils.cs" />
     <Compile Include="UI\Donate.cs" />
