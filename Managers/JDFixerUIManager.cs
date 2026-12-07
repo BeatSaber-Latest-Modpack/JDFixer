@@ -92,11 +92,12 @@ namespace JDFixer.Managers
 
         private void MissionSelection_didSelectMissionLevelEvent_CC(MissionSelectionMapViewController arg1, MissionNode arg2)
         {
-            // Yes, we must check for both arg2.missionData and arg2.missionData.beatmapCharacteristic:
-            // If a map is not dled, missionID and beatmapDifficulty will be correct, but beatmapCharacteristic will be null
+            // Yes, we must check for both arg2.missionData and whether the characteristic was found:
+            // If a map is not dled, missionID and beatmapDifficulty will be correct, but the characteristic will be missing
             // Accessing any null values of arg1 or arg2 will crash CC horribly
+            // BS 1.46.0: BeatmapCharacteristic is now an enum and can't be null, so use CC's characteristicNotFound flag
 
-            if (arg2.missionData != null && arg2.missionData.beatmapCharacteristic != null)
+            if (arg2.missionData != null && !(arg2.missionData is CustomMissionDataSO customMissionData && customMissionData.characteristicNotFound))
             {
                 Plugin.Log.Debug("In CC, MissionNode exists");
 

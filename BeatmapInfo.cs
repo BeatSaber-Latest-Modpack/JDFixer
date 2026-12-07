@@ -53,7 +53,8 @@
             BeatmapBasicData beatmapBasicData;
             float njs = 10f;
             float offset = 0f;
-            if (level.beatmapBasicData.TryGetValue((key.beatmapCharacteristic, key.difficulty), out beatmapBasicData))
+            // BS 1.46.0: basic data is now keyed by (gameplayType, characteristic, difficulty)
+            if (level.gameplayTypeBeatmapBasicData.TryGetValue((key.gameplayType, key.characteristic, key.difficulty), out beatmapBasicData))
             {
                 njs = beatmapBasicData.noteJumpMovementSpeed;
                 offset = beatmapBasicData.noteJumpStartBeatOffset;
