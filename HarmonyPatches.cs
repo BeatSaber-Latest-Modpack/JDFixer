@@ -164,18 +164,10 @@ namespace JDFixer
     }
 
 
-    [HarmonyPatch]
-    internal class StandardLevelScenesTransitionSetupDataSOPatch
+    // BS 1.46.0: StandardLevelScenesTransitionSetupDataSO renamed to StandardLevelScenesTransitionSetupData
+    [HarmonyPatch(typeof(StandardLevelScenesTransitionSetupData), "Init")]
+    internal class StandardLevelScenesTransitionSetupDataPatch
     {
-        private static MethodBase TargetMethod()
-        {
-            return AccessTools.FirstMethod(
-                typeof(StandardLevelScenesTransitionSetupDataSO),
-                m => m.Name == "Init" &&
-                     m.GetParameters().Length == 18 
-            );
-        }
-
         internal static void Postfix(
             GameplayModifiers gameplayModifiers,
             PracticeSettings practiceSettings
@@ -186,8 +178,9 @@ namespace JDFixer
     }
 
 
-    [HarmonyPatch(typeof(MultiplayerLevelScenesTransitionSetupDataSO), "Init")]
-    internal class MultiplayerLevelScenesTransitionSetupDataSOPatch
+    // BS 1.46.0: MultiplayerLevelScenesTransitionSetupDataSO renamed to MultiplayerLevelScenesTransitionSetupData
+    [HarmonyPatch(typeof(MultiplayerLevelScenesTransitionSetupData), "Init")]
+    internal class MultiplayerLevelScenesTransitionSetupDataPatch
     {
         internal static void Postfix(GameplayModifiers gameplayModifiers)
         {
