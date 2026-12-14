@@ -26,11 +26,16 @@ namespace JDFixer
             // Will just have to make a note to users as instructions. Not worth trying to find the map when in TA, Campaigns or MP
             float noteJumpStartBeatOffset = noteJumpValue;
 
-            float mapNJS = noteJumpMovementSpeed;
+            // BeatLeader BFS/BSF already scaled the NJS (it patches before us), so recover the map NJS for the
+            // setpoints and heuristics, and only use the in-game NJS to calculate the offset
+            float njsMultiplier = BeatLeaderSpeedModifiers.NoteJumpSpeedMultiplier();
+            float mapNJS = noteJumpMovementSpeed / njsMultiplier;
             Plugin.Log.Debug("mapNJS:" + mapNJS.ToString());
 
             if (mapNJS <= 0.01) // Just in case?
                 mapNJS = 10;
+
+            float gameNJS = mapNJS * njsMultiplier;
 
             // JD setpoint from Slider
             // 1.19.1
@@ -122,23 +127,33 @@ namespace JDFixer
 
             // 1.29.1
             SongSpeed:
-            desiredJumpDis = SpawnMovementDataUpdateHelper.Get_Modified_DesiredJD(desiredJumpDis, mapNJS);
+            if (njsMultiplier != 1f)
+            {
+                // BeatLeader BFS/BSF: the song speed-up is already compensated in the NJS and notes only move NoteSpeed faster,
+                // so scale the JD by that bonus NJS instead of the song speed to keep the reaction time
+                desiredJumpDis *= BeatLeaderSpeedModifiers.NoteSpeed();
+                Plugin.Log.Debug($"BeatLeader speed modifier, NJS multiplier {njsMultiplier} | Note speed {BeatLeaderSpeedModifiers.NoteSpeed()}");
+            }
+            else
+            {
+                desiredJumpDis = SpawnMovementDataUpdateHelper.Get_Modified_DesiredJD(desiredJumpDis, mapNJS);
+            }
 
             // Calculate New Offset Given Desired JD:
             float simOffset = 0;
             float numCurr = 60f / bpm;
             float num2Curr = 4f;
 
-            while (mapNJS * numCurr * num2Curr > 17.999)
+            while (gameNJS * numCurr * num2Curr > 17.999)
                 num2Curr /= 2f;
 
             if (num2Curr < 0.25f)
                 num2Curr = 0.25f;
 
             float jumpDurCurr = num2Curr * numCurr * 2f;
-            float jumpDisCurr = mapNJS * jumpDurCurr;
+            float jumpDisCurr = gameNJS * jumpDurCurr;
 
-            float desiredJumpDur = desiredJumpDis / mapNJS;
+            float desiredJumpDur = desiredJumpDis / gameNJS;
             float desiredHalfJumpDur = desiredJumpDur / 2f / num2Curr;
             float jumpDurMul = desiredJumpDur / jumpDurCurr;
 
