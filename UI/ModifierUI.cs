@@ -57,6 +57,7 @@ namespace JDFixer.UI
 
         internal void Refresh()
         {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Enabled)));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Slider_Setting_Value)));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Increment_Value)));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Pref_Button)));

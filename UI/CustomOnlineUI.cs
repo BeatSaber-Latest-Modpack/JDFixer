@@ -46,6 +46,7 @@ namespace JDFixer.UI
         // For updating UI values to match those last used in Solo, when coming from Solo to Online
         internal void Refresh()
         {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Enabled)));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Slider_Setting_Value)));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Increment_Value)));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Pref_Button)));
